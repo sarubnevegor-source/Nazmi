@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Нажми</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07021a; --violet:#8a2bff; --blue:#1f6bff;
+  --cyan:#00f0ff; --pink:#ff2bd6;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);
+  overflow:hidden;
+  font-family:"Russo One",system-ui,sans-serif;
+}
+.glow{position:fixed;inset:0;
+  background:
+    radial-gradient(60vmax 60vmax at 15% 20%,var(--violet),transparent 60%),
+    radial-gradient(60vmax 60vmax at 85% 80%,var(--blue),transparent 60%);
+  opacity:.75;animation:drift 8s ease-in-out infinite alternate;}
+@keyframes drift{to{transform:scale(1.15) rotate(6deg);opacity:1}}
+main{position:relative;height:100%;display:grid;place-items:center}
+button{
+  position:relative;cursor:pointer;border:0;
+  padding:26px 64px;border-radius:999px;
+  font:inherit;font-size:clamp(28px,8vw,48px);letter-spacing:.08em;
+  color:#fff;text-shadow:0 0 10px #fff,0 0 24px var(--pink);
+  background:linear-gradient(120deg,var(--cyan),var(--pink));
+  box-shadow:0 0 24px var(--cyan),0 0 60px var(--pink),inset 0 0 18px rgba(255,255,255,.45);
+  animation:pulse 2.2s ease-in-out infinite;
+  transition:transform .15s;
+}
+button:active{transform:scale(.93)}
+@keyframes pulse{50%{box-shadow:0 0 40px var(--cyan),0 0 100px var(--pink),inset 0 0 24px rgba(255,255,255,.6)}}
+.spark{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;
+  animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+.gone{animation:vanish .5s forwards;pointer-events:none}
+@keyframes vanish{to{transform:scale(2.5);opacity:0;filter:blur(8px)}}
+.ring{position:fixed;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid;pointer-events:none;animation:ring 1.8s ease-out forwards}
+@keyframes ring{to{transform:scale(45);opacity:0}}
+.flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+.shake{animation:shake .6s}
+@keyframes shake{10%,50%,90%{transform:translate(-8px,4px)}30%,70%{transform:translate(8px,-4px)}}
+.final{position:absolute;left:0;right:0;text-align:center;padding:0 16px;font-size:clamp(34px,10vw,84px);line-height:1.15;color:#fff;opacity:0;transform:scale(.3);pointer-events:none;
+  text-shadow:0 0 10px var(--cyan),0 0 30px var(--cyan),0 0 60px var(--pink)}
+.final small{display:block;margin-top:18px;font-size:.6em;letter-spacing:.3em;color:var(--pink);text-shadow:0 0 12px var(--pink)}
+.final.show{animation:pop 1s cubic-bezier(.2,1.6,.4,1) forwards,flick 3s 1s infinite}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+@keyframes flick{0%,92%,100%{opacity:1}94%{opacity:.5}96%{opacity:1}98%{opacity:.6}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<main><button id="b">Нажми</button><div class="final" id="f">В карты будешь?<small>♠ ♥ ♣ ♦</small></div></main>
+<script>
+document.getElementById('b').addEventListener('click',function(e){
+  var r=this.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  for(var i=0;i<28;i++){
+    var s=document.createElement('div');s.className='spark';
+    var a=Math.random()*6.283,d=80+Math.random()*160,c=i%2?'#00f0ff':'#ff2bd6';
+    s.style.cssText='left:'+cx+'px;top:'+cy+'px;background:'+c+';box-shadow:0 0 12px '+c+';--x:'+Math.cos(a)*d+'px;--y:'+Math.sin(a)*d+'px';
+    document.body.appendChild(s);
+    setTimeout(function(el){el.remove()},900,s);
+  }
+});
+</script>
+<script>
+document.getElementById('b').addEventListener('click',function(){
+  var btn=this,m=document.querySelector('main'),f=document.getElementById('f');
+  btn.classList.add('gone');
+  m.classList.add('shake');
+  function flash(){var x=document.createElement('div');x.className='flash';document.body.appendChild(x);setTimeout(function(){x.remove()},800)}
+  flash();
+  [0,250,500,750,1000].forEach(function(t,i){
+    setTimeout(function(){
+      var r=document.createElement('div');r.className='ring';
+      var c=i%2?'#ff2bd6':'#00f0ff';
+      r.style.borderColor=c;r.style.boxShadow='0 0 20px '+c+',inset 0 0 20px '+c;
+      document.body.appendChild(r);
+      setTimeout(function(){r.remove()},1900);
+    },t);
+  });
+  setTimeout(flash,1800);
+  setTimeout(function(){f.classList.add('show')},2000);
+},{once:true});
+</script>
+</body>
+</html>
